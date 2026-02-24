@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepMind — Case Study 09 · AI Platform Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:      #030408;
+  --surface: #060A14;
+  --card:    #0B1022;
+  --border:  #152040;
+  --indigo:  #4B72F0;
+  --violet:  #7C3AED;
+  --sky:     #38BDF8;
+  --silver:  #8BA4CC;
+  --cream:   #E4EEF8;
+  --muted:   #28406A;
+  --text:    #6888B4;
+  --dim:     #111C38;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Spectral',Georgia,serif;
+  font-size:17px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── HERO ──────────────────────────────────────────── */
+.hero{
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+
+/* London / European photo backdrop */
+.hero-photo{
+  position:absolute;inset:0;z-index:0;
+  background-image:url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1800&q=80');
+  background-size:cover;background-position:center 55%;
+  filter:brightness(0.22) saturate(1.3) hue-rotate(195deg);
+}
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(180deg,rgba(3,4,8,.65) 0%,rgba(3,4,8,.15) 35%,rgba(3,4,8,.4) 65%,rgba(3,4,8,.97) 100%),
+    linear-gradient(90deg,rgba(75,114,240,.14) 0%,transparent 55%,rgba(124,58,237,.10) 100%);
+}
+
+/* Orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:2;}
+.o1{width:580px;height:280px;background:rgba(75,114,240,.09);bottom:42%;left:-60px;animation:og 10s ease-in-out infinite alternate;}
+.o2{width:420px;height:220px;background:rgba(124,58,237,.08);bottom:36%;right:-40px;animation:og 8s ease-in-out infinite alternate-reverse;}
+.o3{width:300px;height:160px;background:rgba(56,189,248,.06);bottom:46%;left:40%;animation:og 14s ease-in-out infinite alternate;}
+@keyframes og{0%{opacity:.5;}100%{opacity:1;}}
+
+/* ── HERO CONTENT ──────────────────────────────────── */
+.hero-content{
+  position:relative;z-index:3;
+  padding:60px 88px 0;flex:1;
+  display:flex;flex-direction:column;justify-content:flex-start;
+}
+
+.badge{
+  display:inline-flex;align-items:center;gap:9px;
+  background:rgba(75,114,240,.12);border:1px solid rgba(75,114,240,.25);
+  border-radius:100px;padding:7px 18px;
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--indigo);
+  margin-bottom:26px;width:fit-content;
+}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--sky);animation:bd 2.4s ease-in-out infinite;}
+@keyframes bd{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(56,189,248,.4);}50%{opacity:.3;box-shadow:0 0 8px 4px transparent;}}
+
+.eyebrow{font-family:'Syne',sans-serif;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+
+.logo-title-row{display:flex;align-items:center;gap:22px;margin-bottom:14px;flex-wrap:wrap;}
+
+.hero-title{font-family:'Syne',sans-serif;font-weight:800;line-height:.88;letter-spacing:-.04em;}
+.hero-title .t1{font-size:clamp(64px,9vw,120px);color:var(--cream);display:block;}
+.hero-title .t2{
+  font-size:clamp(20px,2.8vw,38px);font-weight:600;
+  background:linear-gradient(110deg,#4B72F0,#7C3AED,#38BDF8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;margin-top:6px;
+}
+
+.hero-sub{
+  font-family:'Spectral',Georgia,serif;
+  font-size:17px;color:var(--muted);font-style:italic;
+  line-height:1.82;max-width:560px;margin:22px 0 34px;font-weight:300;
+}
+
+.meta-row{display:flex;gap:0;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;overflow:hidden;width:fit-content;}
+.meta-cell{padding:11px 18px;border-right:1px solid var(--border);}
+.meta-cell:last-child{border-right:none;}
+.mc-l{font-family:'Syne',sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.mc-v{font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;color:var(--cream);}
+
+/* Floating stat cards */
+.hero-stats{
+  position:absolute;top:60px;right:88px;z-index:4;
+  display:flex;flex-direction:column;gap:14px;
+}
+.stat-card{
+  background:rgba(6,10,20,.92);backdrop-filter:blur(24px);
+  border:1px solid var(--border);border-radius:14px;padding:20px 26px;
+  min-width:222px;position:relative;overflow:hidden;
+  transition:transform .35s,border-color .35s;
+}
+.stat-card:hover{transform:translateX(-5px);border-color:rgba(75,114,240,.38);}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--indigo),var(--violet),var(--sky));
+}
+.stat-num{
+  font-family:'Syne',sans-serif;font-size:36px;font-weight:800;line-height:1;
+  background:linear-gradient(120deg,var(--indigo),var(--sky));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.stat-desc{font-family:'Syne',sans-serif;font-size:10.5px;color:var(--muted);margin-top:6px;letter-spacing:.07em;text-transform:uppercase;line-height:1.4;}
+
+/* HQ pin */
+.hq-pin-wrap{
+  position:absolute;bottom:32%;left:38%;transform:translateX(-50%);z-index:4;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.hq-pin{
+  background:rgba(6,10,20,.92);backdrop-filter:blur(12px);
+  border:1px solid rgba(75,114,240,.35);border-radius:8px;
+  padding:6px 14px;
+  font-family:'Syne',sans-serif;font-size:10px;font-weight:700;
+  color:var(--indigo);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+}
+.hq-line{width:1px;height:28px;background:linear-gradient(180deg,var(--indigo),transparent);}
+
+/* ── LAYOUT ────────────────────────────────────────── */
+.wrap{max-width:1100px;margin:0 auto;padding:0 88px;position:relative;z-index:2;}
+.sec{padding:72px 0;border-bottom:1px solid var(--border);}
+.sec:last-child{border-bottom:none;}
+
+.slabel{
+  display:flex;align-items:center;gap:12px;
+  font-family:'Syne',sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--indigo);margin-bottom:13px;
+}
+.slabel::before{content:'';flex:0 0 28px;height:1px;background:linear-gradient(90deg,var(--indigo),var(--sky));}
+
+.sh{
+  font-family:'Syne',sans-serif;font-size:clamp(22px,2.6vw,30px);font-weight:700;
+  color:var(--cream);letter-spacing:-.025em;line-height:1.2;margin-bottom:24px;
+}
+
+.p{
+  font-family:'Spectral',Georgia,serif;
+  font-size:17px;color:var(--text);line-height:1.88;
+  text-align:justify;max-width:740px;margin-bottom:18px;font-weight:300;
+}
+
+.hl{
+  border-left:3px solid var(--indigo);padding:20px 28px;
+  background:linear-gradient(90deg,rgba(75,114,240,.08) 0%,rgba(75,114,240,.02) 100%);
+  border-radius:0 10px 10px 0;margin:26px 0;
+}
+.hl p{font-family:'Spectral',Georgia,serif;font-size:17px;color:var(--cream);font-style:italic;line-height:1.82;}
+
+/* ── IMAGE PANELS ──────────────────────────────────── */
+.img-split{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:28px 0;align-items:start;}
+.img-split.rev{direction:rtl;}
+.img-split.rev>*{direction:ltr;}
+
+.img-panel{
+  border-radius:14px;overflow:hidden;position:relative;
+  border:1px solid var(--border);aspect-ratio:16/10;
+}
+.img-panel img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(0.7) saturate(1.4) hue-rotate(190deg);
+  transition:transform .6s,filter .6s;
+}
+.img-panel:hover img{transform:scale(1.04);filter:brightness(0.88) saturate(1.6) hue-rotate(190deg);}
+.img-cap{
+  position:absolute;bottom:0;left:0;right:0;padding:10px 14px;
+  background:linear-gradient(0deg,rgba(3,4,8,.9) 0%,transparent 100%);
+  font-family:'Syne',sans-serif;font-size:10px;color:var(--muted);
+  letter-spacing:.1em;text-transform:uppercase;
+}
+
+.img-trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:28px 0;}
+.img-trio .img-panel{aspect-ratio:4/3;}
+
+/* ── CARDS ─────────────────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:28px 0;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin:28px 0;}
+
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px;
+  transition:border-color .35s,transform .35s;
+}
+.card:hover{border-color:rgba(75,114,240,.3);transform:translateY(-3px);}
+.card-icon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;}
+.ic-i{background:rgba(75,114,240,.15);}
+.ic-v{background:rgba(124,58,237,.15);}
+.ic-s{background:rgba(56,189,248,.1);}
+.ic-d{background:rgba(17,28,56,.7);}
+.card-t{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--cream);margin-bottom:9px;}
+.card-p{font-family:'Spectral',Georgia,serif;font-size:15px;color:var(--muted);line-height:1.75;font-weight:300;text-align:justify;}
+
+/* ── TIMELINE ──────────────────────────────────────── */
+.timeline{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:40px 44px;margin:28px 0;position:relative;overflow:hidden;
+}
+.timeline::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(75,114,240,.05) 0%,transparent 70%);
+}
+.tl-title{font-family:'Syne',sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:36px;text-align:center;}
+
+/* Horizontal timeline line */
+.tl-track{
+  position:relative;margin:0 20px;
+  border-top:1px solid var(--border);
+  padding-top:0;
+}
+.tl-line{
+  position:absolute;top:0;left:0;
+  height:1px;
+  background:linear-gradient(90deg,var(--indigo),var(--violet),var(--sky));
+  animation:tl-grow 2s ease-out forwards;width:0;
+}
+@keyframes tl-grow{to{width:100%;}}
+
+.tl-events{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:0;
+  position:relative;z-index:1;margin-top:0;
+}
+.tl-event{
+  display:flex;flex-direction:column;align-items:center;
+  padding-top:0;
+  position:relative;
+}
+/* Dot on line */
+.tl-dot{
+  width:10px;height:10px;border-radius:50%;
+  border:2px solid var(--indigo);background:var(--bg);
+  margin-top:-5px;margin-bottom:12px;flex-shrink:0;
+  transition:background .3s,transform .3s;
+}
+.tl-event:hover .tl-dot{background:var(--indigo);transform:scale(1.4);}
+.tl-event.key .tl-dot{background:var(--indigo);width:13px;height:13px;margin-top:-6.5px;}
+.tl-year{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--indigo);margin-bottom:5px;}
+.tl-ev-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--cream);margin-bottom:4px;text-align:center;line-height:1.3;}
+.tl-ev-desc{font-family:'Spectral',Georgia,serif;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5;font-weight:300;}
+
+/* ── SPECIALTY RADAR CHART (SVG) ───────────────────── */
+.radar-wrap{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:40px;margin:28px 0;position:relative;overflow:hidden;
+}
+.radar-wrap::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 55% 55% at 50% 50%,rgba(75,114,240,.06) 0%,transparent 68%);
+}
+.radar-inner{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;position:relative;z-index:1;}
+.radar-title{font-family:'Syne',sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:22px;text-align:center;}
+.radar-legend{display:flex;flex-direction:column;gap:12px;}
+.rl-item{display:flex;align-items:center;gap:10px;}
+.rl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.rl-label{font-family:'Syne',sans-serif;font-size:12px;color:var(--text);}
+
+/* ── BAR CHART — platform strength comparison ───────── */
+.bar-chart{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:38px 44px;margin:28px 0;
+}
+.bc-title{font-family:'Syne',sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:28px;}
+
+.bc-rows{display:flex;flex-direction:column;gap:14px;}
+.bc-row{display:flex;align-items:center;gap:14px;}
+.bc-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--cream);width:180px;flex-shrink:0;}
+.bc-track{flex:1;height:9px;background:var(--border);border-radius:5px;overflow:hidden;position:relative;}
+.bc-fill{height:100%;border-radius:5px;animation:bf 1.4s cubic-bezier(.4,0,.2,1) forwards;width:0;}
+.bc-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--indigo);width:38px;text-align:right;flex-shrink:0;}
+@keyframes bf{to{width:var(--w);}}
+
+.bc-section-label{
+  font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);margin-top:22px;margin-bottom:10px;padding-bottom:6px;
+  border-bottom:1px solid var(--border);
+}
+
+/* ── COMPARISON TABLE ──────────────────────────────── */
+.cmp-wrap{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;margin:28px 0;
+}
+.cmp-head{
+  display:grid;grid-template-columns:165px 1fr 1fr 1fr 1fr;
+  background:rgba(75,114,240,.07);border-bottom:1px solid var(--border);
+}
+.cmp-hc{
+  padding:13px 14px;font-family:'Syne',sans-serif;
+  font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+}
+.cmp-hc:nth-child(1){color:var(--muted);}
+.cmp-hc:nth-child(2){color:var(--indigo);}
+.cmp-hc:nth-child(3){color:#CC785C;}
+.cmp-hc:nth-child(4){color:#0FA86A;}
+.cmp-hc:nth-child(5){color:#9B5DE5;}
+
+.cmp-row{
+  display:grid;grid-template-columns:165px 1fr 1fr 1fr 1fr;
+  border-bottom:1px solid var(--border);transition:background .2s;
+}
+.cmp-row:last-child{border-bottom:none;}
+.cmp-row:hover{background:rgba(75,114,240,.04);}
+.cmp-cell{padding:13px 14px;font-family:'Spectral',Georgia,serif;font-size:14.5px;line-height:1.5;font-weight:300;}
+.cmp-cell:nth-child(1){font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.cmp-cell:nth-child(2){color:var(--indigo);}
+.cmp-cell:nth-child(3){color:#CC785C;}
+.cmp-cell:nth-child(4){color:#0FA86A;}
+.cmp-cell:nth-child(5){color:#9B5DE5;}
+
+/* STRENGTH BADGE */
+.strength-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(75,114,240,.15);border:1px solid rgba(75,114,240,.3);
+  border-radius:100px;padding:2px 9px;
+  font-family:'Syne',sans-serif;font-size:10px;font-weight:700;
+  color:var(--sky);letter-spacing:.08em;text-transform:uppercase;
+}
+
+/* ── PULL QUOTE ────────────────────────────────────── */
+.pq-full{
+  position:relative;padding:76px 88px;text-align:center;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:linear-gradient(160deg,rgba(75,114,240,.07) 0%,rgba(124,58,237,.05) 50%,rgba(56,189,248,.03) 100%);
+  overflow:hidden;
+}
+.pq-full::before{
+  content:'\201C';position:absolute;bottom:-30px;left:5%;
+  font-family:'Syne',sans-serif;font-size:220px;font-weight:800;
+  color:var(--indigo);opacity:.06;line-height:1;pointer-events:none;
+}
+.pq-full blockquote p{
+  font-family:'Spectral',Georgia,serif;
+  font-size:clamp(17px,2.4vw,24px);font-style:italic;
+  color:var(--cream);line-height:1.6;max-width:800px;margin:0 auto 14px;
+}
+.pq-full cite{font-family:'Syne',sans-serif;font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-style:normal;}
+
+/* ── CITY STRIP ────────────────────────────────────── */
+.city-strip{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 88px;
+  background:linear-gradient(90deg,rgba(75,114,240,.06) 0%,rgba(124,58,237,.04) 50%,rgba(75,114,240,.04) 100%);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.city-item{text-align:center;}
+.city-name{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--cream);}
+.city-role{font-family:'Spectral',Georgia,serif;font-size:13px;color:var(--muted);font-style:italic;}
+
+/* ── EUROPE PROMINENCE STRIP ───────────────────────── */
+.europe-strip{
+  background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:0 88px;
+  overflow:hidden;position:relative;
+}
+.europe-strip::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 45% 100% at 0% 50%,rgba(75,114,240,.10) 0%,transparent 70%),
+    radial-gradient(ellipse 35% 100% at 100% 50%,rgba(124,58,237,.08) 0%,transparent 70%);
+}
+.europe-inner{
+  display:grid;grid-template-columns:1fr 2px 1fr 2px 1fr;
+  gap:0;position:relative;z-index:1;
+}
+.eu-panel{padding:32px 36px;text-align:center;}
+.eu-divider{background:var(--border);margin:20px 0;}
+.eu-icon{font-size:30px;margin-bottom:10px;}
+.eu-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--indigo);margin-bottom:6px;}
+.eu-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--cream);margin-bottom:5px;
+  background:linear-gradient(120deg,var(--indigo),var(--sky));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.eu-desc{font-family:'Spectral',Georgia,serif;font-size:14px;color:var(--muted);font-weight:300;line-height:1.6;}
+
+/* ── TAKEAWAY ──────────────────────────────────────── */
+.takeaway{position:relative;overflow:hidden;}
+.takeaway-bg{
+  position:absolute;inset:0;
+  background-image:url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=80');
+  background-size:cover;background-position:center 40%;
+  filter:brightness(0.18) saturate(1.4) hue-rotate(190deg);
+}
+.takeaway-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(3,4,8,.94) 0%,rgba(11,16,34,.88) 100%);
+}
+.takeaway-content{position:relative;z-index:1;padding:80px 88px;}
+.takeaway::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--indigo),var(--sky),transparent);
+}
+.tk-label{font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--indigo);margin-bottom:20px;}
+.tk-text{
+  font-family:'Syne',sans-serif;font-size:clamp(19px,2.6vw,28px);font-weight:700;
+  color:var(--cream);line-height:1.4;letter-spacing:-.02em;max-width:840px;margin-bottom:30px;
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;}
+.tag{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:7px 15px;border-radius:100px;border:1px solid;}
+.tg-i{color:var(--indigo);border-color:rgba(75,114,240,.35);background:rgba(75,114,240,.09);}
+.tg-v{color:#9B8CF0;border-color:rgba(124,58,237,.35);background:rgba(124,58,237,.09);}
+.tg-m{color:var(--muted);border-color:rgba(40,64,106,.5);background:rgba(40,64,106,.15);}
+
+/* ── FOOTER ────────────────────────────────────────── */
+.footer{
+  padding:48px 88px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:32px;
+}
+.f-brand{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--cream);letter-spacing:.1em;}
+.f-brand span{background:linear-gradient(90deg,var(--indigo),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.f-sub{font-family:'Syne',sans-serif;font-size:11px;color:var(--muted);margin-top:5px;}
+.f-nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;}
+.f-nav a{font-family:'Syne',sans-serif;font-size:12px;color:var(--muted);text-decoration:none;transition:color .2s;}
+.f-nav a:hover,.f-nav a.on{color:var(--indigo);}
+.f-refs{font-family:'Spectral',Georgia,serif;font-size:13px;color:var(--muted);line-height:1.9;max-width:380px;font-weight:300;}
+.f-refs strong{font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text);display:block;margin-bottom:7px;}
+
+.viz{height:1px;background:linear-gradient(90deg,transparent,var(--indigo),var(--sky),transparent);opacity:.3;}
+
+@media(max-width:960px){
+  .hero-content,.wrap,.takeaway-content,.footer,.city-strip,.pq-full,.europe-strip{padding-left:28px;padding-right:28px;}
+  .hero-stats,.hq-pin-wrap{display:none;}
+  .two-col,.three-col,.img-split,.img-trio,.radar-inner,.europe-inner{grid-template-columns:1fr;}
+  .cmp-head,.cmp-row{grid-template-columns:1fr;}
+  .tl-events{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ HERO — LONDON PHOTO -->
+<header>
+  <div class="hero">
+    <div class="hero-photo"></div>
+    <div class="hero-overlay"></div>
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+    <div class="hq-pin-wrap">
+      <div class="hq-pin">DeepMind HQ — King's Cross, London</div>
+      <div class="hq-line" style="width:1px;height:28px;background:linear-gradient(180deg,#4B72F0,transparent);"></div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-num">1,000+</div>
+        <div class="stat-desc">Peer-reviewed research papers published — 2014 to 2025</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">$500M</div>
+        <div class="stat-desc">Pre-acquisition venture capital raised — 2010 to 2014</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">#1</div>
+        <div class="stat-desc">AlphaFold — most significant AI contribution to life sciences in a decade</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="hero-content">
+      <div class="badge"><span class="badge-dot"></span>Case Study 09 · European Platform Series</div>
+      <div class="eyebrow">AI Platform Strategy · Comparative Case Study Gallery · February 2026</div>
+
+      <div class="logo-title-row">
+        <!-- DeepMind logo SVG — geometric hex-brain mark -->
+        <svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DeepMind logo">
+          <rect width="70" height="70" rx="18" fill="rgba(75,114,240,0.1)" stroke="rgba(75,114,240,0.28)" stroke-width="1.5"/>
+          <!-- Hexagonal outer form — DeepMind's visual language -->
+          <path d="M35 10 L56 22 L56 48 L35 60 L14 48 L14 22 Z" stroke="url(#dg1)" stroke-width="1.5" fill="none"/>
+          <!-- Inner triangle pair — neural / mind motif -->
+          <path d="M35 20 L50 44 L20 44 Z" stroke="url(#dg2)" stroke-width="1.5" fill="rgba(75,114,240,0.08)"/>
+          <path d="M35 50 L20 26 L50 26 Z" stroke="rgba(124,58,237,0.5)" stroke-width="1" fill="rgba(124,58,237,0.06)"/>
+          <!-- Centre node -->
+          <circle cx="35" cy="35" r="5" fill="rgba(75,114,240,0.25)" stroke="rgba(75,114,240,0.7)" stroke-width="1.5"/>
+          <circle cx="35" cy="35" r="2.5" fill="#4B72F0"/>
+          <!-- Outer node dots -->
+          <circle cx="35" cy="12" r="2.5" fill="rgba(56,189,248,0.9)"/>
+          <circle cx="54" cy="23" r="2.5" fill="rgba(75,114,240,0.8)"/>
+          <circle cx="54" cy="47" r="2.5" fill="rgba(124,58,237,0.8)"/>
+          <circle cx="35" cy="58" r="2.5" fill="rgba(56,189,248,0.7)"/>
+          <circle cx="16" cy="47" r="2.5" fill="rgba(75,114,240,0.7)"/>
+          <circle cx="16" cy="23" r="2.5" fill="rgba(124,58,237,0.8)"/>
+          <defs>
+            <linearGradient id="dg1" x1="14" y1="10" x2="56" y2="60"><stop stop-color="#4B72F0"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
+            <linearGradient id="dg2" x1="20" y1="20" x2="50" y2="50"><stop stop-color="#4B72F0"/><stop offset="1" stop-color="#7C3AED"/></linearGradient>
+          </defs>
+        </svg>
+
+        <h1 class="hero-title">
+          <span class="t1">DEEPMIND</span>
+          <span class="t2">by Google · London, UK</span>
+        </h1>
+      </div>
+
+      <p class="hero-sub">
+        Europe's most significant AI institution — and a case study in how foundational research leadership does not automatically translate into platform dominance. How DeepMind rose from a London research startup to become the scientific engine inside the world's most powerful technology conglomerate, shaping AI globally while owning no consumer platform of its own.
+      </p>
+
+      <div class="meta-row">
+        <div class="meta-cell"><div class="mc-l">Founded</div><div class="mc-v">2010, London, UK</div></div>
+        <div class="meta-cell"><div class="mc-l">Acquired By</div><div class="mc-v">Google / Alphabet</div></div>
+        <div class="meta-cell"><div class="mc-l">Primary Role</div><div class="mc-v">Foundational AI Research</div></div>
+        <div class="meta-cell"><div class="mc-l">Platform Type</div><div class="mc-v">Research Engine</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- CITY STRIP -->
+<div class="city-strip">
+  <div class="city-item"><div class="city-name">London, UK</div><div class="city-role">Global HQ — King's Cross Research Campus</div></div>
+  <div class="city-item"><div class="city-name">Paris, France</div><div class="city-role">European Research Office</div></div>
+  <div class="city-item"><div class="city-name">Montreal, Canada</div><div class="city-role">North America Research Hub</div></div>
+  <div class="city-item"><div class="city-name">Mountain View, USA</div><div class="city-role">Google Integration — Alphabet Infrastructure</div></div>
+  <div class="city-item"><div class="city-name">Cambridge, UK</div><div class="city-role">University Partnership &amp; Academic Research</div></div>
+</div>
+
+<!-- EUROPE STATS STRIP -->
+<div class="europe-strip">
+  <div class="europe-inner">
+    <div class="eu-panel">
+      <div class="eu-icon">🇬🇧</div>
+      <div class="eu-label">Origin</div>
+      <div class="eu-val">London</div>
+      <div class="eu-desc">Founded at the heart of Europe's most active AI research ecosystem — University College London, Imperial College, Oxford</div>
+    </div>
+    <div class="eu-divider"></div>
+    <div class="eu-panel">
+      <div class="eu-icon">🧬</div>
+      <div class="eu-label">Breakthrough Domain</div>
+      <div class="eu-val">AlphaFold</div>
+      <div class="eu-desc">Solved the 50-year protein-folding problem — the most consequential AI application in life sciences history</div>
+    </div>
+    <div class="eu-divider"></div>
+    <div class="eu-panel">
+      <div class="eu-icon">📄</div>
+      <div class="eu-label">Research Output</div>
+      <div class="eu-val">1,000+</div>
+      <div class="eu-desc">Published peer-reviewed research papers, including landmark contributions to reinforcement learning and systems neuroscience</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ SECTIONS -->
+<div class="wrap">
+
+<!-- §01 OVERVIEW + LONDON IMAGE -->
+<section class="sec">
+  <div class="slabel">Section 01</div>
+  <h2 class="sh">European Research Roots and Scientific Identity</h2>
+
+  <div class="img-split">
+    <div class="img-panel">
+      <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=80" alt="London skyline at dusk" loading="lazy"/>
+      <div class="img-cap">London — DeepMind's founding city</div>
+    </div>
+    <div>
+      <p class="p">DeepMind was founded in London in 2010 by Demis Hassabis, Shane Legg, and Mustafa Suleyman — each of whom brought a background in neuroscience, computational research, and AI theory that reflected the scientific culture of elite British universities rather than the product-oriented culture of Silicon Valley startups. The founding institution emerged from a network of academic relationships centred on University College London, the University of Cambridge, and the broader British computational science community, giving it a research identity that was explicitly oriented toward long-term scientific discovery rather than near-term commercial application.</p>
+      <p class="p">This European research context shaped everything about DeepMind's early institutional character: its commitment to publishing findings in peer-reviewed journals, its interdisciplinary approach integrating neuroscience and machine learning, and its stated mission to solve intelligence as a scientific problem rather than as a product design challenge. These attributes placed DeepMind closer, in institutional terms, to a research university or a national science laboratory than to the consumer technology companies that would later compete in the same domain.</p>
+    </div>
+  </div>
+  <div class="hl"><p>DeepMind entered the AI landscape not as a product company seeking market share, but as a scientific institution seeking to understand and ultimately solve the problem of general intelligence — a mission that shaped its culture, its partnerships, and its relationship to the commercial platforms it would eventually operate within.</p></div>
+</section>
+
+<!-- §02 RISE TIMELINE -->
+<section class="sec">
+  <div class="slabel">Section 02</div>
+  <h2 class="sh">DeepMind's Rise — From Research Lab to Global AI Engine</h2>
+  <p class="p">DeepMind's trajectory from a European research startup to one of the world's most influential AI institutions is one of the defining stories of the current AI era — and a case study in how scientific credibility, combined with access to the capital and infrastructure of a global technology conglomerate, can produce consequences that neither party could have achieved independently.</p>
+
+  <div class="timeline">
+    <div class="tl-title">DeepMind — Institutional Evolution Timeline 2010–2025</div>
+    <div class="tl-track"><div class="tl-line"></div></div>
+    <div class="tl-events">
+      <div class="tl-event key">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2010</div>
+        <div class="tl-ev-title">Founded in London</div>
+        <div class="tl-ev-desc">Hassabis, Legg &amp; Suleyman — European research startup</div>
+      </div>
+      <div class="tl-event key">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2014</div>
+        <div class="tl-ev-title">Google Acquisition</div>
+        <div class="tl-ev-desc">~$500M — absorbed into Alphabet, retains London base</div>
+      </div>
+      <div class="tl-event key">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2016</div>
+        <div class="tl-ev-title">AlphaGo Beats Lee Sedol</div>
+        <div class="tl-ev-desc">Global AI watershed moment — research credibility peaks</div>
+      </div>
+      <div class="tl-event">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2018</div>
+        <div class="tl-ev-title">AlphaFold v1</div>
+        <div class="tl-ev-desc">Protein structure prediction enters scientific competition</div>
+      </div>
+      <div class="tl-event key">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2020</div>
+        <div class="tl-ev-title">AlphaFold 2</div>
+        <div class="tl-ev-desc">Considered the most consequential AI scientific breakthrough of the decade</div>
+      </div>
+      <div class="tl-event">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2023</div>
+        <div class="tl-ev-title">Google DeepMind Merger</div>
+        <div class="tl-ev-desc">Merged with Google Brain — unified research and product AI division</div>
+      </div>
+      <div class="tl-event key">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2025</div>
+        <div class="tl-ev-title">Gemini Integration</div>
+        <div class="tl-ev-desc">Core research feeds Google's frontier consumer and enterprise AI models globally</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="p">The Google acquisition in 2014 represents the pivotal institutional event in DeepMind's trajectory — a transition from a European research startup funded by venture capital to a globally embedded research division backed by Alphabet's resources and cloud infrastructure. This transition enabled DeepMind to pursue research at a scale and compute intensity that no independent institution could sustain, while simultaneously integrating its scientific output into the products and services of the world's most widely used technology platform. The consequence was an acceleration of research capability combined with a loss of institutional independence — a trade-off that reflects the structural dynamics of European AI innovation more broadly.</p>
+</section>
+
+<!-- §03 WHAT DEEPMIND IS BETTER AT -->
+<section class="sec">
+  <div class="slabel">Section 03</div>
+  <h2 class="sh">Where DeepMind Leads — Specialisation and Comparative Strengths</h2>
+  <p class="p">DeepMind's institutional positioning produces a distinctive pattern of domain leadership that differs fundamentally from the strengths of every other platform examined in this research series. While consumer AI platforms compete on conversational fluency, breadth of use case, and distribution reach, DeepMind's strengths are concentrated in domains where depth of scientific investigation, long research timelines, and interdisciplinary methodology produce results that commercial product development cycles cannot replicate.</p>
+
+  <!-- Specialty bar chart -->
+  <div class="bar-chart">
+    <div class="bc-title">Domain Strength Comparison — DeepMind vs. Leading AI Platforms (Indicative Research Assessment, 2025)</div>
+
+    <div class="bc-section-label">DeepMind — Where It Leads</div>
+    <div class="bc-rows">
+      <div class="bc-row">
+        <div class="bc-label">Scientific Discovery AI <span class="strength-badge">✦ Leader</span></div>
+        <div class="bc-track"><div class="bc-fill" style="--w:96%;background:linear-gradient(90deg,#4B72F0,#38BDF8);"></div></div>
+        <div class="bc-val">96%</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-label">Protein / Biology AI <span class="strength-badge">✦ Leader</span></div>
+        <div class="bc-track"><div class="bc-fill" style="--w:98%;background:linear-gradient(90deg,#4B72F0,#38BDF8);"></div></div>
+        <div class="bc-val">98%</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-label">Reinforcement Learning <span class="strength-badge">✦ Leader</span></div>
+        <div class="bc-track"><div class="bc-fill" style="--w:94%;background:linear-gradient(90deg,#4B72F0,#38BDF8);"></div></div>
+        <div class="bc-val">94%</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-label">AI Safety Research</div>
+        <div class="bc-track"><div class="bc-fill" style="--w:85%;background:linear-gradient(90deg,#4B72F0,#7C3AED);"></div></div>
+        <div class="bc-val">85%</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-label">Mathematical Reasoning AI</div>
+        <div class="bc-track"><div class="bc-fill" style="--w:88%;background:linear-gradient(90deg,#4B72F0,#7C3AED);"></div></div>
+        <div class="bc-val">88%</div>
+      </div>
+    </div>
+
+    <div class="bc-section-label">DeepMind vs. Competitors — Consumer and Platform Reach</div>
+    <div class="bc-rows">
+      <div class="bc-row">
+        <div class="bc-label">DeepMind — Research Impact</div>
+        <div class="bc-track"><div class="bc-fill" style="--w:97%;background:linear-gradient(90deg,#4B72F0,#38BDF8);"></div></div>
+        <div class="bc-val">97%</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-label">ChatGPT — Consumer Scale</div>
+        <div class="bc-track"><div class="bc-fill" style="--w:90%;background:linear-gradient(90deg,#CC785C,#D4A853);"></div></div>
+        <div class="bc-val">90%</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-label">Tencent AI — Ecosystem Reach</div>
+        <div class="bc-track"><div class="bc-fill" style="--w:88%;background:linear-gradient(90deg,#0FA86A,#07C160);"></div></div>
+        <div class="bc-val">88%</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-label">DeepMind — Direct Consumer Reach</div>
+        <div class="bc-track"><div class="bc-fill" style="--w:12%;background:rgba(75,114,240,0.3);"></div></div>
+        <div class="bc-val">12%</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-label">Claude — Enterprise Trust</div>
+        <div class="bc-track"><div class="bc-fill" style="--w:82%;background:linear-gradient(90deg,#CC785C,#C4923A);"></div></div>
+        <div class="bc-val">82%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="three-col">
+    <div class="card">
+      <div class="card-icon ic-i">🧬</div>
+      <div class="card-t">Life Sciences — Unmatched</div>
+      <p class="card-p">AlphaFold's prediction of over 200 million protein structures represents the largest single scientific contribution made by any AI system in history. No consumer platform competes in this domain.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-v">🎮</div>
+      <div class="card-t">Reinforcement Learning — Global Leader</div>
+      <p class="card-p">From AlphaGo to AlphaStar to AlphaCode, DeepMind's reinforcement learning research has defined the field and produced results that no competitor has replicated at equivalent depth or rigor.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-s">⚛️</div>
+      <div class="card-t">Climate and Physical Sciences</div>
+      <p class="card-p">GraphCast — the world's most accurate weather forecasting model — demonstrates DeepMind's capacity to outperform decades of domain-specific scientific modelling with AI-native approaches.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PULL QUOTE -->
+</div><!-- /wrap -->
+
+<div class="pq-full">
+  <blockquote>
+    <p>"DeepMind's research does not reach users through an interface. It reaches them through the science that changes what medicine can do, what forecasting can predict, and what future AI systems can learn. Influence of this kind is neither measured in monthly active users nor reflected in market share — yet it is arguably the most consequential form of AI impact in the world."</p>
+  </blockquote>
+  <cite>AI Platform Strategy — Comparative Case Study Series, February 2026</cite>
+</div>
+
+<div class="wrap">
+
+<!-- §04 INSTITUTIONAL ALIGNMENT -->
+<section class="sec">
+  <div class="slabel">Section 04</div>
+  <h2 class="sh">Institutional Alignment, Governance, and European Identity</h2>
+
+  <div class="img-split rev">
+    <div class="img-panel">
+      <img src="https://images.unsplash.com/photo-1519677584237-752f8853252e?auto=format&fit=crop&w=800&q=80" alt="European parliament and institutional architecture" loading="lazy"/>
+      <div class="img-cap">European AI governance — regulatory leadership</div>
+    </div>
+    <div>
+      <p class="p">DeepMind's European roots have left a durable imprint on its institutional culture that distinguishes it from both Silicon Valley consumer AI companies and from state-coordinated Chinese AI platforms. An early commitment to establishing an ethics review board, a public stance on AI safety research as a moral obligation rather than a commercial differentiator, and sustained collaboration with public research universities in the United Kingdom and Europe all reflect the values of the academic and civic institutional environment from which DeepMind emerged.</p>
+      <p class="p">This institutional culture produces a form of credibility that is recognised and valued in the regulatory and policy environments that European AI governance frameworks are constructing. The European Union's AI Act, with its emphasis on risk classification, transparency obligations, and safety evaluation requirements, creates a compliance landscape that institutions with DeepMind's research-first orientation are better positioned to navigate than consumer platforms optimised for rapid deployment. DeepMind's governance posture is, in this respect, aligned with the direction in which European AI regulation is travelling — making it a reference institution in policy circles even as it holds no consumer market share in Europe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- §05 INSIDE ALPHABET -->
+<section class="sec">
+  <div class="slabel">Section 05</div>
+  <h2 class="sh">Platform Role Inside a Global Tech Ecosystem</h2>
+  <p class="p">DeepMind's current institutional position is that of a research and development engine embedded within Alphabet — the parent company of Google — rather than that of an independent platform. Following its 2023 merger with Google Brain, the combined Google DeepMind organisation functions as the unified AI research division for Google's consumer products, cloud infrastructure, and frontier model development. This integration means that DeepMind's scientific output reaches users not through products bearing the DeepMind name, but through the AI capabilities embedded in Google Search, Google Cloud, the Gemini model family, and the healthcare and scientific partnerships that DeepMind maintains with institutions in the United Kingdom, the United States, and internationally.</p>
+  <p class="p">This indirect market presence is analytically significant: DeepMind has more scientific influence over the AI capabilities that billions of users encounter than its absence from consumer product listings would suggest. The reinforcement learning methods it pioneered inform the training approaches used across the AI industry. The protein structure predictions it has released have been downloaded by more than a million researchers worldwide. The safety and alignment research it publishes shapes regulatory and technical frameworks globally. This is influence at a scale that consumer platforms — measured in monthly active users — cannot easily represent or replicate.</p>
+  <div class="hl"><p>DeepMind's market presence is asymmetric in a structurally important way: its scientific influence on the global AI landscape is disproportionately large relative to its direct consumer footprint. It is, in effect, a platform whose primary users are other platforms and the scientific community rather than individual consumers.</p></div>
+</section>
+
+<!-- §06 COMPARISON TABLE -->
+<section class="sec">
+  <div class="slabel">Section 06</div>
+  <h2 class="sh">Comparative Insight — DeepMind in the Global AI Landscape</h2>
+
+  <!-- Images trio — European research theme -->
+  <div class="img-trio">
+    <div class="img-panel">
+      <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80" alt="Scientific laboratory research" loading="lazy"/>
+      <div class="img-cap">Scientific Research Culture</div>
+    </div>
+    <div class="img-panel">
+      <img src="https://images.unsplash.com/photo-1507668077129-56e32842fceb?auto=format&fit=crop&w=600&q=80" alt="University academic institution" loading="lazy"/>
+      <div class="img-cap">Academic Partnership Model</div>
+    </div>
+    <div class="img-panel">
+      <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80" alt="Data centre technology infrastructure" loading="lazy"/>
+      <div class="img-cap">Alphabet Cloud Integration</div>
+    </div>
+  </div>
+
+  <div class="cmp-wrap">
+    <div class="cmp-head">
+      <div class="cmp-hc">Dimension</div>
+      <div class="cmp-hc">DeepMind</div>
+      <div class="cmp-hc">Claude</div>
+      <div class="cmp-hc">Tencent AI</div>
+      <div class="cmp-hc">ChatGPT</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Platform Type</div>
+      <div class="cmp-cell">Research engine inside Alphabet</div>
+      <div class="cmp-cell">Research and enterprise AI</div>
+      <div class="cmp-cell">Ecosystem-embedded AI</div>
+      <div class="cmp-cell">General-purpose consumer AI</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Primary Strength</div>
+      <div class="cmp-cell">Scientific breakthroughs — biology, physics, mathematics</div>
+      <div class="cmp-cell">Institutional trust and analytical depth</div>
+      <div class="cmp-cell">Super-app scale and state alignment</div>
+      <div class="cmp-cell">Consumer reach and open API ecosystem</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Distribution</div>
+      <div class="cmp-cell">Indirect — via Alphabet products and research publications</div>
+      <div class="cmp-cell">API, AWS Bedrock, enterprise contracts</div>
+      <div class="cmp-cell">WeChat, Pay, Cloud, Gaming</div>
+      <div class="cmp-cell">Web app, Azure, developer API</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Consumer User Base</div>
+      <div class="cmp-cell">None directly — influence is indirect</div>
+      <div class="cmp-cell">Professional and enterprise segments</div>
+      <div class="cmp-cell">1.3B+ via WeChat ecosystem</div>
+      <div class="cmp-cell">300M+ direct monthly active users</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">Unique Advantage</div>
+      <div class="cmp-cell">AlphaFold, AlphaGo, GraphCast — world-first scientific results</div>
+      <div class="cmp-cell">Regulated-sector compliance positioning</div>
+      <div class="cmp-cell">Platform lock-in and state coordination</div>
+      <div class="cmp-cell">First-mover consumer brand recognition</div>
+    </div>
+    <div class="cmp-row">
+      <div class="cmp-cell">European Fit</div>
+      <div class="cmp-cell">Optimal — research culture, regulatory alignment</div>
+      <div class="cmp-cell">Strong — enterprise compliance positioning</div>
+      <div class="cmp-cell">Negligible — Chinese ecosystem incompatible</div>
+      <div class="cmp-cell">Moderate — present but regulatory scrutiny rising</div>
+    </div>
+  </div>
+
+  <p class="p">This comparison illustrates a finding central to the research series: DeepMind's model performs best in environments that reward long-term scientific investigation, institutional credibility, and the production of knowledge that others build upon — rather than in environments where rapid consumer adoption, ecosystem lock-in, or state coordination determine success. It is neither a consumer platform nor an enterprise product company. It is a research institution of global consequence whose influence is mediated through the platforms and scientific communities that engage with its output.</p>
+</section>
+
+<!-- §07 EUROPE -->
+<section class="sec">
+  <div class="slabel">Section 07</div>
+  <h2 class="sh">DeepMind, Europe, and the Research-Deployment Gap</h2>
+  <p class="p">DeepMind's trajectory illuminates a structural pattern that characterises European participation in the AI era more broadly: the production of world-class scientific research without the development of correspondingly scaled consumer or enterprise deployment platforms. Europe's higher education system, public research funding frameworks, and regulatory culture have created conditions exceptionally well suited to the kind of long-horizon, interdisciplinary research that DeepMind exemplifies. The same conditions have not generated the venture capital ecosystems, the platform distribution infrastructure, or the national AI champion coordination mechanisms that have enabled American and Chinese AI platforms to achieve mass deployment at global scale.</p>
+  <p class="p">DeepMind's absorption into Alphabet is the clearest illustration of this dynamic. A British research institution that produced some of the most consequential scientific AI breakthroughs of the decade was ultimately funded, scaled, and integrated by an American technology company — because the European institutional environment did not provide the capital, infrastructure, or distribution platform required to translate scientific excellence into deployed AI capability at global scale. This outcome does not reflect a failure of European scientific talent; it reflects a structural deficit in the pathway from European research to European platform deployment — a deficit that the European Union's AI Act and associated industrial AI initiatives are attempting, with uncertain timing and effectiveness, to address.</p>
+</section>
+
+</div><!-- /wrap -->
+
+<div class="viz"></div>
+
+<!-- TAKEAWAY -->
+<section class="takeaway">
+  <div class="takeaway-bg"></div>
+  <div class="takeaway-overlay"></div>
+  <div class="takeaway-content">
+    <div class="tk-label">Key Takeaway</div>
+    <p class="tk-text">DeepMind's role and success as an AI platform are primarily determined by its position as a scientific research institution embedded within Alphabet's global technology infrastructure — a position that enables world-leading scientific breakthroughs in biology, physics, and mathematics while simultaneously precluding the development of an independent consumer or enterprise AI platform of comparable scale to its research influence.</p>
+    <div class="tag-row">
+      <span class="tag tg-i">Scientific Leadership ≠ Market Leadership</span>
+      <span class="tag tg-v">European Research → American Platform</span>
+      <span class="tag tg-i">AlphaFold = AI's Greatest Scientific Contribution</span>
+      <span class="tag tg-m">Research Credibility &gt; Consumer Distribution</span>
+    </div>
+  </div>
+</section>
+
+<div class="viz"></div>
+
+<footer class="footer">
+  <div>
+    <div class="f-brand">AI Platform Gallery <span>· Case 09 · European Series</span></div>
+    <div class="f-sub">Global AI Strategy · Ecosystem &amp; Market Adoption · February 2026</div>
+    <nav class="f-nav">
+      <a href="#">01 DeepSeek</a>
+      <a href="#">02 Huawei AI</a>
+      <a href="#">03 ChatGPT</a>
+      <a href="#">04 Perplexity</a>
+      <a href="#">05 Grok</a>
+      <a href="#">06 Claude</a>
+      <a href="#">07 Tencent AI</a>
+      <a href="#">08 Baidu AI</a>
+      <a href="#" class="on">09 DeepMind</a>
+    </nav>
+  </div>
+  <div class="f-refs">
+    <strong>Sources</strong>
+    Google DeepMind (2024). Annual research report and institutional publications.<br>
+    Alphabet Inc. (2023). Google DeepMind merger announcement and integration documentation.<br>
+    Nature / Science (2020–2024). AlphaFold peer-reviewed publications.<br>
+    European Commission (2024). European AI Act regulatory framework documentation.<br>
+    Financial Times (2014 &amp; 2024). DeepMind acquisition and integration reporting.
+  </div>
+</footer>
+
+</body>
+</html>
